@@ -17,7 +17,7 @@ __Response:__
     "active": true,
     "email_address": "david@example.com",
     "created_at": "2025-12-05T19:36:35.401Z",
-    "url": "http://fizzy.localhost:3006/897362094/users/03f5v9zjw7pz8717a4no1h8a7"
+    "url": "http://app.fizzy.localhost:3006/897362094/users/03f5v9zjw7pz8717a4no1h8a7"
   },
   {
     "id": "03f5v9zjysoy0fqs9yg0ei3hq",
@@ -26,7 +26,7 @@ __Response:__
     "active": true,
     "email_address": "jason@example.com",
     "created_at": "2025-12-05T19:36:35.419Z",
-    "url": "http://fizzy.localhost:3006/897362094/users/03f5v9zjysoy0fqs9yg0ei3hq"
+    "url": "http://app.fizzy.localhost:3006/897362094/users/03f5v9zjysoy0fqs9yg0ei3hq"
   },
   {
     "id": "03f5v9zk1dtqduod5bkhv3k8m",
@@ -35,7 +35,7 @@ __Response:__
     "active": true,
     "email_address": "jz@example.com",
     "created_at": "2025-12-05T19:36:35.435Z",
-    "url": "http://fizzy.localhost:3006/897362094/users/03f5v9zk1dtqduod5bkhv3k8m"
+    "url": "http://app.fizzy.localhost:3006/897362094/users/03f5v9zk1dtqduod5bkhv3k8m"
   },
   {
     "id": "03f5v9zk3nw9ja92e7s4h2wbe",
@@ -44,7 +44,7 @@ __Response:__
     "active": true,
     "email_address": "kevin@example.com",
     "created_at": "2025-12-05T19:36:35.451Z",
-    "url": "http://fizzy.localhost:3006/897362094/users/03f5v9zk3nw9ja92e7s4h2wbe"
+    "url": "http://app.fizzy.localhost:3006/897362094/users/03f5v9zk3nw9ja92e7s4h2wbe"
   }
 ]
 ```
@@ -63,7 +63,7 @@ __Response:__
   "active": true,
   "email_address": "david@example.com",
   "created_at": "2025-12-05T19:36:35.401Z",
-  "url": "http://fizzy.localhost:3006/897362094/users/03f5v9zjw7pz8717a4no1h8a7"
+  "url": "http://app.fizzy.localhost:3006/897362094/users/03f5v9zjw7pz8717a4no1h8a7"
 }
 ```
 
@@ -88,7 +88,7 @@ __Request:__
 
 __Response:__
 
-Returns `204 No Content` on success.
+Returns `200 OK` with the updated user in the same shape as `GET /:account_slug/users/:user_id`.
 
 ## `DELETE /:account_slug/users/:user_id/avatar`
 
@@ -143,8 +143,15 @@ __Error responses:__
 
 ## `DELETE /:account_slug/users/:user_id`
 
-Deactivates a user. You can only deactivate users you have permission to change.
+Deactivates a user. You can only deactivate users you have permission to change. An account's only owner can't be deactivated.
 
 __Response:__
 
 Returns `204 No Content` on success.
+
+__Error responses:__
+
+| Status Code | Description |
+|--------|-------------|
+| `403 Forbidden` | You don't have permission to deactivate this user |
+| `422 Unprocessable Entity` | The user is the account's only owner |

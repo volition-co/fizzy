@@ -92,6 +92,18 @@ When a request fails, the API response will communicate the source of the proble
 | `422 Unprocessable Entity` | Validation failed (see error response format above) |
 | `500 Internal Server Error` | An unexpected error occurred on the server |
 
+Authentication failures carry a `WWW-Authenticate: Bearer` challenge (RFC 6750) that says what went wrong:
+
+- A request with no credentials is redirected to sign in (`302` to `/session/new`), JSON included.
+- An access token that is expired, revoked or unknown gets `401` with `error="invalid_token"`. For an OAuth token, refresh it and retry.
+- A read-only token used to change data gets `error="insufficient_scope", scope="write"`: `403` for an OAuth app's token, `401` for a personal access token. Refreshing won't help: get a token with write access.
+
+```
+WWW-Authenticate: Bearer realm="Application", resource_metadata="https://app.fizzy.do/.well-known/oauth-protected-resource", error="invalid_token", error_description="The access token is expired, revoked, or invalid"
+```
+
+When the server offers OAuth, `resource_metadata` points to its protected resource metadata (RFC 9728), from which a client can find the authorization server.
+
 If a request contains invalid data for fields, such as entering a string into a number field, in most cases the API will respond with a `500 Internal Server Error`. Clients are expected to perform some validation on their end before making a request.
 
 A validation error will produce a `422 Unprocessable Entity` response, which will sometimes be accompanied by details about the error:
@@ -110,9 +122,9 @@ and we use a dynamic page size where initial pages return fewer results than lat
 If there are more results to fetch, the response will include a `Link` header with a `rel="next"` link to the next page of results:
 
 ```bash
-curl -H "Authorization: Bearer put-your-access-token-here" -H "Accept: application/json" -v http://fizzy.localhost:3006/686465299/cards
+curl -H "Authorization: Bearer put-your-access-token-here" -H "Accept: application/json" -v http://app.fizzy.localhost:3006/686465299/cards
 # ...
-< link: <http://fizzy.localhost:3006/686465299/cards?page=2>; rel="next"
+< link: <http://app.fizzy.localhost:3006/686465299/cards?page=2>; rel="next"
 # ...
 ```
 
@@ -138,7 +150,7 @@ curl -X PUT \
   -H "Authorization: Bearer put-your-access-token-here" \
   -F "user[name]=David H. Hansson" \
   -F "user[avatar]=@/path/to/avatar.jpg" \
-  http://fizzy.localhost:3006/686465299/users/03f5v9zjw7pz8717a4no1h8a7
+  http://app.fizzy.localhost:3006/686465299/users/03f5v9zjw7pz8717a4no1h8a7
 ```
 
 ## Rich Text Fields
